@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumi: The Last Spark — Official</title>
+    <meta name="description" content="Guide a tiny spark of light through an endless void. Thread through walls, dodge asteroids, collect stardust, and discover Lumi's story.">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #060610;
+            --surface: #0d0d1a;
+            --glow: #4fc3f7;
+            --gold: #ffd93d;
+            --pink: #f093fb;
+            --text: #e0e0e0;
+            --text-dim: #888;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* ── Hero ── */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            padding: 2rem;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 50% 30%, rgba(79,195,247,0.08) 0%, transparent 60%),
+                        radial-gradient(ellipse at 30% 70%, rgba(240,147,251,0.05) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .spark-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin-bottom: 2rem;
+        }
+
+        .spark-core {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px; height: 20px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fff 0%, var(--glow) 40%, transparent 70%);
+            box-shadow: 0 0 30px var(--glow), 0 0 60px var(--glow), 0 0 100px rgba(79,195,247,0.3);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .spark-orbit {
+            position: absolute;
+            top: 50%; left: 50%;
+            border-radius: 50%;
+            border: 1px solid rgba(79,195,247,0.15);
+            animation: spin 8s linear infinite;
+        }
+        .spark-orbit:nth-child(1) { width: 60px; height: 60px; margin: -30px; animation-duration: 6s; }
+        .spark-orbit:nth-child(2) { width: 90px; height: 90px; margin: -45px; animation-duration: 10s; animation-direction: reverse; border-color: rgba(240,147,251,0.1); }
+        .spark-orbit:nth-child(3) { width: 120px; height: 120px; margin: -60px; animation-duration: 14s; border-color: rgba(255,217,61,0.08); }
+
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            50% { transform: translate(-50%, -50%) scale(1.3); opacity: 0.8; }
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .hero-title {
+            font-size: clamp(2.5rem, 8vw, 4.5rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #fff 0%, var(--glow) 50%, var(--pink) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.3rem;
+        }
+
+        .hero-subtitle {
+            font-size: 1.1rem;
+            color: var(--text-dim);
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-tagline {
+            font-size: clamp(1rem, 3vw, 1.25rem);
+            color: var(--text-dim);
+            max-width: 500px;
+            margin-bottom: 2.5rem;
+            font-weight: 300;
+        }
+
+        .btn-play-store {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: #fff;
+            color: #000;
+            padding: 0.9rem 2rem;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.05rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-play-store:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(79,195,247,0.2);
+        }
+        .btn-play-store svg { width: 28px; height: 28px; }
+
+        .hero-note {
+            margin-top: 1.5rem;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+        }
+
+        /* ── Sections ── */
+        section {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 5rem 2rem;
+        }
+
+        .section-title {
+            font-size: clamp(1.5rem, 5vw, 2.2rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--text-dim);
+            margin-bottom: 3rem;
+            font-size: 1.05rem;
+        }
+
+        /* ── Features ── */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .feature-card {
+            background: var(--surface);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 1.8rem;
+            transition: border-color 0.3s, transform 0.2s;
+        }
+        .feature-card:hover {
+            border-color: rgba(79,195,247,0.2);
+            transform: translateY(-3px);
+        }
+
+        .feature-icon {
+            font-size: 1.8rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .feature-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-desc {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            line-height: 1.5;
+        }
+
+        /* ── Story ── */
+        .story-section {
+            text-align: center;
+        }
+
+        .story-text {
+            max-width: 600px;
+            margin: 0 auto;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--text-dim);
+        }
+
+        .story-text em {
+            color: var(--glow);
+            font-style: normal;
+        }
+
+        .story-quote {
+            margin-top: 2rem;
+            font-style: italic;
+            color: var(--pink);
+            font-size: 1.15rem;
+        }
+
+        .story-quote-author {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            margin-top: 0.3rem;
+        }
+
+        /* ── Events ── */
+        .events-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .event-item {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 1.2rem;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .event-emoji {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .event-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .event-desc {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        /* ── Divider ── */
+        .divider {
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--glow), var(--pink));
+            margin: 0 auto 3rem;
+            border-radius: 2px;
+        }
+
+        /* ── Footer ── */
+        footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            color: var(--text-dim);
+            font-size: 0.85rem;
+        }
+
+        footer a {
+            color: var(--glow);
+            text-decoration: none;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        /* ── Particles BG ── */
+        .particles {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px; height: 2px;
+            background: rgba(79,195,247,0.3);
+            border-radius: 50%;
+            animation: float linear infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+
+        /* ── Dev Note ── */
+        .dev-note {
+            max-width: 600px;
+            margin: 0 auto;
+            background: var(--surface);
+            border: 1px solid rgba(255,217,61,0.1);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .dev-note-title {
+            font-size: 0.9rem;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            margin-bottom: 1rem;
+        }
+
+        .dev-note p {
+            color: var(--text-dim);
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Floating particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Hero -->
+    <div class="hero">
+        <div class="hero-bg"></div>
+        <div class="spark-container">
+            <div class="spark-orbit"></div>
+            <div class="spark-orbit"></div>
+            <div class="spark-orbit"></div>
+            <div class="spark-core"></div>
+        </div>
+        <h1 class="hero-title">Lumi: The Last Spark</h1>
+        <div class="hero-subtitle">( Origin )</div>
+        <p class="hero-tagline">A tiny spark of light, alone in the void. Guide Lumi through an endless labyrinth of walls, asteroids, and wormholes. How far can you go?</p>
+
+        <a class="btn-play-store" href="#" id="play-store-link">
+            <svg viewBox="0 0 24 24" fill="none">
+                <path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92z" fill="#4285F4"/>
+                <path d="M17.556 8.236L5.236.916 14.88 10.56l2.676-2.324z" fill="#EA4335"/>
+                <path d="M17.556 15.764L14.88 13.44 5.236 23.084l12.32-7.32z" fill="#34A853"/>
+                <path d="M21.395 12c0-.584-.25-1.125-.694-1.474l-3.145-1.79-2.676 2.324v1.88l2.676 2.324 3.145-1.79c.444-.349.694-.89.694-1.474z" fill="#FBBC05"/>
+            </svg>
+            <span>Coming Soon on Google Play</span>
+        </a>
+        <p class="hero-note">Free to play &bull; No paywall</p>
+    </div>
+
+    <!-- About -->
+    <section class="story-section">
+        <h2 class="section-title">The Story</h2>
+        <div class="divider"></div>
+        <div class="story-text">
+            <p>In the beginning, there was light — vast and infinite. Then, one by one, the sparks went out. All except <em>one</em>.</p>
+            <p style="margin-top:1rem;">Lumi is the last spark. Fragile, stubborn, and determined to survive. Thread through impossible gaps, brave the asteroid belts, and ride the lightspeed bursts. Every wall you pass is another moment Lumi stays alive.</p>
+        </div>
+        <div class="story-quote">"You're still here. That means something."</div>
+        <div class="story-quote-author">— Lumi</div>
+    </section>
+
+    <!-- Features -->
+    <section>
+        <h2 class="section-title">Gameplay</h2>
+        <div class="divider"></div>
+        <p class="section-subtitle">Simple controls. Deep challenge. One more try.</p>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🎮</div>
+                <div class="feature-title">One-Touch Controls</div>
+                <div class="feature-desc">Hold to curve left, release to curve right. That's it. Mastering it takes a lifetime.</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">✦</div>
+                <div class="feature-title">Stardust</div>
+                <div class="feature-desc">Collect fragments of dying stars. Risk your run to grab them — they unlock new skins for Lumi.</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🏆</div>
+                <div class="feature-title">Global Leaderboard</div>
+                <div class="feature-desc">Compete with players worldwide. Top 30 on the board. Can you reach #1?</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📖</div>
+                <div class="feature-title">Hidden Lore</div>
+                <div class="feature-desc">Reach score milestones to unlock fragments of Lumi's story. 9 chapters to discover.</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎨</div>
+                <div class="feature-title">Unique Skins</div>
+                <div class="feature-desc">Neon, Ember, Void, Celestial — each skin transforms how Lumi looks and feels.</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💬</div>
+                <div class="feature-title">Lumi Talks</div>
+                <div class="feature-desc">Lumi reacts to your gameplay — celebrating combos, teasing early deaths, and cheering you on.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Events -->
+    <section>
+        <h2 class="section-title">Survive the Void</h2>
+        <div class="divider"></div>
+        <p class="section-subtitle">The deeper you go, the more the void throws at you.</p>
+        <div class="events-list">
+            <div class="event-item">
+                <div class="event-emoji">💓</div>
+                <div class="event-name">Heartbeat</div>
+                <div class="event-desc">Rapid-fire walls. Stay focused.</div>
+            </div>
+            <div class="event-item">
+                <div class="event-emoji">☄️</div>
+                <div class="event-name">Asteroid Belt</div>
+                <div class="event-desc">No walls. Just debris flying at you.</div>
+            </div>
+            <div class="event-item">
+                <div class="event-emoji">⚡</div>
+                <div class="event-name">Reverse Field</div>
+                <div class="event-desc">Controls flip. Don't panic.</div>
+            </div>
+            <div class="event-item">
+                <div class="event-emoji">🔥</div>
+                <div class="event-name">Lightspeed</div>
+                <div class="event-desc">Everything speeds up. Hold on.</div>
+            </div>
+            <div class="event-item">
+                <div class="event-emoji">🌀</div>
+                <div class="event-name">Wormhole</div>
+                <div class="event-desc">Slip through cracks to skip ahead.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dev Note -->
+    <section>
+        <div class="dev-note">
+            <div class="dev-note-title">A note from the developer</div>
+            <p>I'm a student who built this game from scratch. Lumi started as a tiny experiment and grew into something I'm genuinely proud of. I've kept ads as minimal as possible — and I mean it. If you enjoy the game, a kind review means the world. Thank you for playing.</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-links">
+            <a href="mailto:bevinjp98@gmail.com">Contact</a>
+            <a href="privacy.html">Privacy Policy</a>
+        </div>
+        <p>&copy; 2026 CuriousP. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // spawn floating particles
+        const container = document.getElementById('particles');
+        for (let i = 0; i < 30; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            p.style.left = Math.random() * 100 + '%';
+            p.style.animationDuration = (8 + Math.random() * 12) + 's';
+            p.style.animationDelay = Math.random() * 10 + 's';
+            p.style.width = p.style.height = (1 + Math.random() * 2) + 'px';
+            if (Math.random() > 0.7) p.style.background = 'rgba(240,147,251,0.2)';
+            if (Math.random() > 0.9) p.style.background = 'rgba(255,217,61,0.3)';
+            container.appendChild(p);
+        }
+    </script>
+</body>
+</html>
